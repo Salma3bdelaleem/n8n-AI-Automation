@@ -1,0 +1,218 @@
+{
+  "name": "Syntment analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "🌿 Healthy & Fresh",
+        "formDescription": "We would be honored to know your opinion about the service we provide.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "placeholder": "inter your name here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Review",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -1136,
+        -160
+      ],
+      "id": "62550168-cbf5-4571-85dd-80d49e089464",
+      "name": "On form submission",
+      "webhookId": "aaf879cf-5c8a-413c-8615-d6749c36a69d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Review }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "This is the customer review: [Execute previous nodes for preview] You are an expert in sentiment analysis. When I give you a customer review, classify its overall sentiment and reply with exactly one word: \"Positive\", \"Negative\", or \"Neutral\". Do not add any extra text or explanation—just the single label."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        -976,
+        16
+      ],
+      "id": "d9bf1b82-e9f9-4a4a-8c99-e33a7653a189",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:1b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        176
+      ],
+      "id": "d273802e-ad10-4446-bd12-6ff06446ed35",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "PJtr2s7SDz7UzIfY",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -592,
+        -144
+      ],
+      "id": "cf957302-60cc-4c42-9914-c971fcd1522c",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1NxBuH2wPhG8T1cI_YIeOiYVWo5Ozkb8xBtmlFArBH70",
+          "mode": "list",
+          "cachedResultName": "Syntment Analysis",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NxBuH2wPhG8T1cI_YIeOiYVWo5Ozkb8xBtmlFArBH70/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NxBuH2wPhG8T1cI_YIeOiYVWo5Ozkb8xBtmlFArBH70/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Review": "={{ $json.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Review",
+              "displayName": "Review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -368,
+        -144
+      ],
+      "id": "f82480e9-13a7-47f5-b473-b8333ab6c982",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7nVU6tCTccwHbRI4",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0e0a4371-8b5a-40de-82d7-a41bdb76858e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bcd71451cb4d0941d505c4081e85c36058b331b4370a57d06459323441b4deac"
+  },
+  "id": "av4aQ9dIaPD23sSP",
+  "tags": []
+}
