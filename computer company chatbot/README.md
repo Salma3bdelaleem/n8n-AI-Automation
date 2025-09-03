@@ -25,7 +25,7 @@ To solve this, a **chatbot** was built using the **Gemini API** to provide real-
 ## ▶️ Usage
 1. Import the workflow JSON into your **n8n instance**.  
 2. Configure the required nodes:  
-   - **Webhook / Chatbot node** – to capture customer queries.  
+   - **Chatbot node** – to capture customer queries.  
    - **Gemini API node** – to process and generate responses.  
    - **Google Sheets node** – to fetch product information (name, price, description).  
    - **Email node** – to send purchase details to the company owner.  
